@@ -4,7 +4,7 @@
     <img src="https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-TTS-Repo/qwen3_tts_logo.png" width="400"/>
 </p>
 
-> **Fork with Enhancements**: This version adds **28 custom cloned voices**, **VRAM auto-unload** for multi-GPU-app setups (Ollama, Kokoro TTS, etc.), and optimizations for **NVIDIA RTX 50-series Blackwell** GPUs.  
+> **Fork with Enhancements**: This version adds **35 local voices**, **VRAM auto-unload** for multi-GPU-app setups (Ollama, Kokoro TTS, etc.), and optimizations for **NVIDIA RTX 50-series Blackwell** GPUs.
 > See [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) for detailed usage.
 
 An **OpenAI-compatible FastAPI server** for **Qwen3-TTS**, enabling drop-in replacement for OpenAI's TTS API. Built on the powerful [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) model by Alibaba Cloud.
@@ -14,7 +14,7 @@ An **OpenAI-compatible FastAPI server** for **Qwen3-TTS**, enabling drop-in repl
 | Feature | Description |
 |---------|-------------|
 | **OpenAI API Compatible** | Drop-in replacement for `POST /v1/audio/speech` |
-| **28 Custom Voices** | Pre-cloned voices for narration, audiobooks, assistants |
+| **35 Local Voices** | 35 reference samples and six OpenAI-compatible aliases |
 | **VRAM Auto-Unload** | Free GPU memory after inactivity for other apps |
 | **Voice Cloning** | Add your own voices with 3-10 second samples |
 | **10+ Languages** | English, Chinese, Japanese, Korean, German, French, Spanish, Russian, Portuguese, Italian |
@@ -35,7 +35,7 @@ client = OpenAI(
 
 response = client.audio.speech.create(
     model="tts-1",
-    voice="Jarvis",  # Or any of the 28 custom voices
+    voice="Jarvis",  # Or use a compatible alias such as echo
     input="Hello! This is your local TTS server speaking.",
     response_format="mp3"
 )
@@ -45,9 +45,19 @@ response.stream_to_file("output.mp3")
 
 ### Available Voices
 
-**Male**: Jarvis, Paddington, Professor, Josh, John, Mark, Adam, Russell, Curt, Eustis, General_Joe, Grandpa, Nigel, Richard, Valentino, Wildebeest
+**Male**: Jarvis, Paddington, Professor, Josh, John, Mark, Adam, Russell, Curt, Eustis, General_Joe, Grandpa, Nigel, Richard, Valentino, Wildebeest, Evan, Ryan
 
-**Female**: Lucy, Carmen, Caroline, Joanne, Victoria, Natasha, Bianca, Cecile, Emmaline, Monika, Tally, Villain
+**Female**: Lucy, Carmen, Caroline, Joanne, Victoria, Natasha, Bianca, Cecile, Emmaline, Monika, Tally, Villain, Samantha, Vivian, Sophia, Isabella, Lily
+
+The default Docker setup mounts 35 WAV files from `sample-voices-xtts/`. Six voices also have OpenAI-compatible aliases, so `GET /v1/voices` returns 41 names. Each alias selects a local Qwen voice. For example, `voice="echo"` and `voice="Ryan"` use the same reference sample.
+
+| Alias | Local voice | Alias | Local voice |
+|-------|-------------|-------|-------------|
+| `alloy` | Vivian | `nova` | Isabella |
+| `echo` | Ryan | `onyx` | Evan |
+| `fable` | Sophia | `shimmer` | Lily |
+
+Qwen3-TTS CustomVoice generated the Vivian and Ryan samples. Qwen3-TTS VoiceDesign generated Sophia, Isabella, Evan and Lily. These synthetic samples run locally with the Base model. If you mount your own sample directory, keep the six matching WAV files to use these aliases.
 
 ## Deployment
 

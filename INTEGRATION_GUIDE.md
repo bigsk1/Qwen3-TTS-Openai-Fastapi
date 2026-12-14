@@ -5,7 +5,7 @@
 **GPU**: Optimized for NVIDIA RTX 50-series Blackwell / RTX 40/30-series  
 **Model**: Qwen3-TTS-12Hz-1.7B-Base (Voice Cloning)
 
-> **Use Case**: Drop-in replacement for OpenAI TTS or Kokoro TTS. Same API, local GPU inference, 28 custom cloned voices.
+> **Use Case**: Drop-in replacement for OpenAI TTS or Kokoro TTS. Same API, local GPU inference, 35 local voices and six compatible aliases.
 
 ---
 
@@ -128,9 +128,11 @@ tts.speak("Hello world!", voice="Jarvis", output_file="output.mp3")
 
 ---
 
-## Custom Cloned Voices (28 Total)
+## Custom Cloned Voices (35 Total)
 
 These voices are cloned from reference audio samples. First request per voice takes ~8-18s to build the voice profile, subsequent requests are ~4-6s.
+
+The default Base model setup lists 41 names for 35 reference clips. The [six aliases](README.md#available-voices) let clients request a local voice by its OpenAI-compatible name. Omitting `voice` selects Vivian.
 
 ### Male Voices
 
@@ -152,6 +154,8 @@ These voices are cloned from reference audio samples. First request per voice ta
 | **Richard** | Clear male | Professional |
 | **Valentino** | Smooth male | Romance, luxury |
 | **Wildebeest** | Deep male voice | Powerful narration |
+| **Evan** | Deep and measured | Documentary narration |
+| **Ryan** | Conversational and energetic | Dialogue |
 
 ### Female Voices
 
@@ -169,6 +173,11 @@ These voices are cloned from reference audio samples. First request per voice ta
 | **Monika** | Indian female | Diverse accents |
 | **Tally** | Expressive, phenomenal range | Dramatic, emotional |
 | **Villain** | Sexy female villain | Dramatic, character |
+| **Samantha** | Custom sample | General speech |
+| **Vivian** | Bright and expressive | Conversation |
+| **Sophia** | Warm storyteller | Audiobooks |
+| **Isabella** | Upbeat and friendly | Dialogue |
+| **Lily** | Soft and airy | Gentle narration |
 
 ---
 
@@ -203,6 +212,8 @@ curl -X POST http://localhost:8881/v1/audio/speech \
 ```
 
 ### List Voices
+
+Both `/v1/voices` and `/v1/audio/voices` load the model if needed and reset its idle timer. Use `/health` for routine status checks so the GPU can unload when idle.
 
 ```bash
 curl http://localhost:8881/v1/voices
@@ -474,7 +485,7 @@ curl -X POST http://localhost:8881/admin/unload
 ## Troubleshooting
 
 ### Voice not found
-Check exact spelling. Voice names are case-insensitive but must match file names.
+Voice names are case-insensitive. Check the sample directory mounted in the container. The Base model needs the matching reference file, even when you request an alias. For example, `echo` requires `Ryan.wav`. Restart the container after adding samples.
 
 ### Slow first request for a voice
 Normal - first request builds the voice profile (~8-18s). Subsequent requests are fast (~4-6s).
@@ -497,7 +508,7 @@ If auto-unload is enabled, the model unloads after inactivity. First request wil
 | **Cost** | Free (GPU power) | $15/1M chars |
 | **Privacy** | 100% local | Data sent to cloud |
 | **Latency** | ~4-6s | ~1-2s |
-| **Voices** | 28 custom cloned | 6 preset |
+| **Voices** | 35 local voices and 6 aliases | Depends on the selected model |
 | **Voice Cloning** | ✅ Yes | ❌ No |
 | **Custom Voices** | ✅ Add your own | ❌ No |
 | **API Compatible** | ✅ Same API | ✅ Native |
@@ -511,14 +522,20 @@ If auto-unload is enabled, the model unloads after inactivity. First request wil
 ```
 Male Voices:
   Jarvis, Paddington, Professor, Josh, John, Mark, Adam, Russell,
-  Curt, Eustis, General_Joe, Grandpa, Nigel, Richard, Valentino, Wildebeest
+  Curt, Eustis, General_Joe, Grandpa, Nigel, Richard, Valentino, Wildebeest,
+  Evan, Ryan
 
 Female Voices:
   Lucy, Carmen, Caroline, Joanne, Victoria, Natasha, Bianca,
-  Cecile, Emmaline, Monika, Tally, Villain
+  Cecile, Emmaline, Monika, Tally, Villain, Samantha, Vivian, Sophia,
+  Isabella, Lily
+
+OpenAI-compatible aliases:
+  alloy, echo, fable, nova, onyx, shimmer
 ```
 
 ---
 
-*Last updated: January 2026*  
+*Last updated: December 2026*
+
 *Model: Qwen3-TTS-12Hz-1.7B-Base*
